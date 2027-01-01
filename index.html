@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>William contra César</title>
+<meta name="description" content="Marcador de nuestras victorias en Clash Royale.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="William contra César">
+<meta property="og:description" content="Marcador de nuestras victorias en Clash Royale. ¿Quién va ganando?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -8 64 64'%3E%3Cpath d='M8 42 4 13l15 11L32 4l13 20 15-11-4 29Z' fill='%23ffc62b' stroke='%231c120c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--ink:#3a2110;--sand:#f2c977;--panel:#fff3d6;--blue:#2674ea;--blue-d:#123f92;--red:#e23c3b;--red-d:#8f1824;--gold:#ffc62b;--gold-d:#b36b00;--show:'Lilita One','Arial Black',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px #1b1009}
+[hidden]{display:none!important}
+.out{font-family:var(--show);font-weight:400;color:#fff;-webkit-text-stroke:.16em #1c120c;paint-order:stroke fill;text-shadow:0 .09em 0 #1c120c}
+
+/* Arena */
+.arena{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,34px) 12px 26px;text-align:center}
+.arena>svg:first-child{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05}
+#lead{font-size:clamp(18px,2.6vw,23px);margin-top:6px;min-height:1.5em}
+.duel{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,330px));justify-content:center;column-gap:clamp(4px,9vw,120px);margin-top:6px}
+.side{container-type:inline-size;display:grid;justify-items:center}
+.tower{position:relative;width:100%}
+.tower svg{display:block;width:100%}
+.tower .lead{transition:transform .35s,opacity .35s;transform-box:fill-box;transform-origin:50% 100%}
+.side:not(.top) .lead{opacity:0;transform:scale(.3)}
+.face{position:absolute;left:24%;top:30.5%;width:52%;aspect-ratio:1;padding:0;border-radius:50%;background:linear-gradient(150deg,#fff0a8,#ffc62b 45%,#b36b00);box-shadow:0 5px 0 #1c120c55,0 0 0 3px #1c120c}
+.face>span{position:absolute;inset:6.5%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #1c120c;background:var(--c)}
+.face img,.face>span svg{width:100%;height:100%;object-fit:cover;display:block}
+.cam{position:absolute;right:-4%;bottom:0;width:max(34px,27%);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #1c120c;display:grid;place-items:center}
+.cam svg{width:62%}
+.num{position:absolute;left:0;right:0;top:69.5%;height:22.5%;display:grid;place-items:center;font-size:27cqw;line-height:1}
+.num.long{font-size:20cqw}
+.num.pop{animation:pop .5s}
+@keyframes pop{35%{transform:scale(1.35)}}
+.name{font-size:clamp(25px,13cqw,40px);line-height:1.1}
+.win{width:min(100%,290px);margin-top:10px;min-height:58px;padding:6px 8px 10px;border-radius:14px;border:3px solid #1c120c;background:linear-gradient(#ffe47d,#ffc62b 48%,#ffad12 50%,#ffb51c);box-shadow:inset 0 3px 0 #fff6c9,inset 0 -6px 0 #c97a00,0 4px 0 #1c120c66;font-family:var(--show);font-weight:400;font-size:clamp(18px,11.5cqw,26px);line-height:1.1}
+.win:hover{filter:brightness(1.06)}
+.win:active{transform:translateY(3px)}
+.win:disabled{filter:grayscale(.8);cursor:default}
+.vs{position:absolute;left:50%;top:44%;width:clamp(46px,11vw,104px);transform:translate(-50%,-50%);pointer-events:none}
+.bar{max-width:800px;margin:22px auto 0;padding:0 4px}
+.bar>div{display:flex;height:30px;border:3px solid #1c120c;border-radius:10px;overflow:hidden;background:#1c120c}
+.bar i{display:block;transition:width .5s;box-shadow:inset 0 7px 0 #ffffff55,inset 0 -6px 0 #0000002b}
+.bar i:first-child{background:#3c8dff;border-right:3px solid #1c120c}
+.bar i:last-child{background:#f04a46;flex:1}
+.bar p{display:flex;justify-content:space-between;font-size:20px;margin-top:3px}
+.note{max-width:560px;margin:16px auto 0;padding:10px 16px;background:#1c120c;color:#fff;border-radius:12px}
+.bit{position:absolute;width:28px;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.4)}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1);opacity:0}}
+
+/* Lower half */
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;max-width:1160px;margin:auto;padding:36px max(4vw,16px) 48px}
+@media(min-width:900px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}}
+h2{font:400 30px/1.1 var(--show);margin-bottom:16px}
+.stat{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;padding:10px 0;border-bottom:2px solid #d9a748}
+.stat:last-child{border:0}
+.stat b{font:400 32px/1 var(--show);color:var(--blue-d)}
+.stat b:last-child{color:var(--red-d);text-align:right}
+.stat span{display:block;text-align:center;font-weight:800}
+.stat .duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.duo i{height:12px;background:#dfae54;border-radius:4px;display:flex}
+.duo i:first-child{justify-content:flex-end}
+.duo u{display:block;border-radius:4px;background:var(--blue);transition:width .4s}
+.duo i:last-child u{background:var(--red)}
+#log h3{font:800 15px/1.3 Nunito,sans-serif;margin:16px 0 6px}
+#log h3:first-child{margin-top:0}
+#log ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#log li{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:4px 4px 4px 0;overflow:hidden}
+#log li::before{content:"";align-self:stretch;width:36px;margin:-4px 2px -4px 0;background:var(--blue) var(--shield) center/20px no-repeat;flex:none}
+#log li.cesar::before{background-color:var(--red)}
+#log li>div:first-child{flex:1;line-height:1.2;padding:4px 0}
+#log strong{font:400 19px/1.2 var(--show)}
+#log small{display:block;font-size:14px}
+.crowns{display:flex;flex:none}
+.crowns button{width:36px;padding:0;display:grid;place-items:center}
+.crowns svg{width:28px;--f:#d8c39a;--s:#8d744a}
+.crowns .on svg{--f:#ffc62b;--s:#6d3f00}
+.del{width:44px;flex:none;font-size:24px;line-height:1}
+.empty{background:var(--panel);border-radius:14px;padding:22px}
+.plain{padding:8px 18px;border-radius:12px;border:3px solid var(--ink);font-weight:800;background:var(--panel)}
+.plain:hover{background:#fff}
+.go{background:var(--gold)}.go:hover{background:#ffd65c}
+main :focus-visible,dialog :focus-visible{outline-color:#123f92;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+footer{background:#4b2a14;color:#ffe9bd;padding:22px max(4vw,16px);text-align:center;font-size:15px}
+
+/* Dialogs and toast */
+dialog{border:4px solid #1c120c;border-radius:20px;background:var(--panel);color:var(--ink);width:min(400px,calc(100vw - 24px));padding:22px}
+dialog::backdrop{background:#1c120cb3}
+dialog h2{font-size:26px;margin-bottom:6px}
+dialog canvas{display:block;width:min(100%,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:6px solid var(--gold);background:#1c120c;touch-action:none;cursor:grab}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.two label{font-weight:800}
+.two input{width:100%;height:56px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 28px var(--show);text-align:center}
+#toast{overflow-wrap:anywhere;position:fixed;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;background:#1c120c;color:#fff;border-radius:16px;padding:8px 16px;font-weight:800}
+#toast .crowns button:not(.on) svg{--f:#5a4634;--s:#a78b68}
+#toast .undo{text-decoration:underline;text-underline-offset:3px;color:#ffd65c;padding:0 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="crown" viewBox="0 0 64 48"><path d="M8 42 4 13l15 11L32 4l13 20 15-11-4 29Z" fill="var(--f,#ffc62b)" stroke="var(--s,#1c120c)" stroke-width="4" stroke-linejoin="round"/><path d="M12 33h40" stroke="var(--s,#1c120c)" stroke-width="3" opacity=".45"/></symbol>
+</svg>
+
+<header class="arena" id="arena">
+  <svg viewBox="0 0 1200 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sb" x2="0" y2="1"><stop stop-color="#1559c9"/><stop offset=".75" stop-color="#63b4ff"/></linearGradient>
+      <linearGradient id="sr" x2="0" y2="1"><stop stop-color="#b81f30"/><stop offset=".75" stop-color="#ff8f6b"/></linearGradient>
+      <linearGradient id="riv" x2="0" y2="1"><stop stop-color="#8be6ff"/><stop offset="1" stop-color="#1c9ddc"/></linearGradient>
+      <pattern id="tile" width="120" height="64" patternUnits="userSpaceOnUse" y="570"><path d="M0 0h60v32H0zM60 32h60v32H60z" fill="#7db53a"/></pattern>
+    </defs>
+    <path d="M0 0h660L560 600H0Z" fill="url(#sb)"/><path d="M660 0h540v600H560Z" fill="url(#sr)"/>
+    <path d="M660 0 618 250l26-8-84 358 34-250-28 8L648 0Z" fill="#fff3c4"/>
+    <g fill="#fff" opacity=".28"><path d="M70 190a34 34 0 0 1 60-24 44 44 0 0 1 82 6 30 30 0 0 1 20 56H84a28 28 0 0 1-14-38Z"/><path d="M400 96a26 26 0 0 1 46-18 34 34 0 0 1 64 5 23 23 0 0 1 14 43H412a21 21 0 0 1-12-30Z"/><path d="M760 130a30 30 0 0 1 54-20 40 40 0 0 1 72 6 27 27 0 0 1 16 50H772a24 24 0 0 1-12-36Z"/><path d="M1020 240a26 26 0 0 1 46-18 34 34 0 0 1 64 5 23 23 0 0 1 14 43h-112a21 21 0 0 1-12-30Z"/></g>
+    <path d="M0 470q110-90 230-30t230-10 130 50l-20 120H0Z" fill="#3f8fe8"/>
+    <path d="M1200 460q-120-90-240-20t-220-10-156 50l-10 120h626Z" fill="#dc5548"/>
+    <path d="M20 570V400h18v16h18v-16h18v16h18v-16h18v60h60V350h16v16h16v-16h16v16h16v-16h16v220Z" fill="#2b74cf"/>
+    <path d="M1180 570V400h-18v16h-18v-16h-18v16h-18v-16h-18v60h-60V350h-16v16h-16v-16h-16v16h-16v-16h-16v220Z" fill="#bd3a3b"/>
+    <path d="M0 560q300-26 600 0t600 0v220H0Z" fill="#8fc847"/><path d="M0 574h1200v206H0Z" fill="url(#tile)"/>
+    <path d="M572 558h56q6 90 92 222H480q86-132 92-222Z" fill="#c9a25c"/><path d="M580 558h40q8 96 84 222H496q76-126 84-222Z" fill="url(#riv)"/>
+    <path d="M590 600h20M566 720h34M610 752h44M578 580h16" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M520 668h160v14H520z" fill="#0b5f8c" opacity=".4"/><path d="M500 628h200v40H500z" fill="#a9682f"/><path d="M500 628h200v9H500z" fill="#d79650"/><path d="M530 628v40m30-40v40m30-40v40m30-40v40m30-40v40m25-40v40" stroke="#6d3c17" stroke-width="4"/>
+  </svg>
+
+  <h1 class="out">William contra César</h1>
+  <p class="out" id="lead" aria-live="polite">Abriendo la arena…</p>
+  <div class="duel" id="duel">
+    <svg class="vs" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1c120c" stroke-width="5" stroke-linejoin="round"><g id="sw"><path d="M100 8 88 10 38 66l14 14 50-56Z" fill="#eef3f7"/><path d="m28 62 30 30-8 8-30-30Z" fill="#ffc62b"/><path d="m30 82 10 10-18 20-14-14Z" fill="#8a4a1f"/></g><use href="#sw" transform="matrix(-1 0 0 1 120 0)"/></g></svg>
+  </div>
+  <div class="bar" role="img" id="bar" aria-label="Reparto de victorias"><div><i style="width:50%"></i><i></i></div><p class="out"><span id="pw"></span><span id="pc"></span></p></div>
+  <p class="note" id="note" role="status" hidden></p>
+</header>
+
+<main>
+  <section aria-labelledby="h-s"><h2 id="h-s">Cómo va el duelo</h2><div id="stats"></div>
+    <div class="row"><button class="plain" id="adjust" disabled>Sumar victorias de antes</button><button class="plain" id="share" hidden>Copiar enlace para invitar</button></div>
+  </section>
+  <section aria-labelledby="h-l"><h2 id="h-l">Últimas victorias</h2><div id="log"></div>
+    <div class="row"><button class="plain" id="more" hidden>Ver más</button></div>
+  </section>
+</main>
+<footer>Página de fans hecha para dos amigos. No tiene relación con Supercell.</footer>
+
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept="image/*" hidden aria-label="Elegir foto">
+
+<dialog id="dlg-photo" aria-labelledby="ph-t">
+  <h2 id="ph-t">Acomoda la foto</h2><p>Arrástrala hasta que la cara quede al centro.</p>
+  <canvas id="crop" width="600" height="600"></canvas>
+  <label for="zoom">Acercar</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+  <div class="row"><button class="plain go" id="ph-save">Guardar foto</button><button class="plain" id="ph-no">Cancelar</button></div>
+</dialog>
+<dialog id="dlg-face" aria-labelledby="fc-t">
+  <h2 id="fc-t"></h2><div class="row"><button class="plain go" id="fc-new">Cambiar foto</button><button class="plain" id="fc-del">Quitar foto</button><button class="plain" id="fc-no">Cerrar</button></div>
+</dialog>
+<dialog id="dlg-base" aria-labelledby="bs-t">
+  <form id="base-form"><h2 id="bs-t">Victorias de antes</h2><p>Las que ya llevaban contadas antes de usar esta página. Se suman al total, pero no aparecen en el historial.</p>
+  <div class="two"><label for="b-william">William<input id="b-william" type="number" inputmode="numeric" min="0" max="99999" step="1"></label><label for="b-cesar">César<input id="b-cesar" type="number" inputmode="numeric" min="0" max="99999" step="1"></label></div>
+  <div class="row"><button class="plain go">Guardar</button><button class="plain" type="button" id="bs-no">Cancelar</button></div></form>
+</dialog>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const P = {
+  william: {n:'William', c:'#2f80f2', d:'#123f92', l:'#8cc3ff'},
+  cesar:   {n:'César',   c:'#e8433f', d:'#8f1824', l:'#ffa48f'},
+};
+const IDS = Object.keys(P);
+let db = null, wins = [], base = {william:0, cesar:0}, photos = {}, loaded = false, baseOk = false, shown = 20;
+
+/* ---------- Drawing ---------- */
+document.documentElement.style.setProperty('--shield', `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><path d="M8 42 4 13l15 11L32 4l13 20 15-11-4 29Z" fill="#fff"/></svg>')}")`);
+
+const tower = p => `<svg viewBox="0 0 320 440" aria-hidden="true">
+<ellipse cx="172" cy="424" rx="146" ry="15" fill="#2d4a12" opacity=".45"/>
+<g stroke="#1c120c" stroke-width="5" stroke-linejoin="round">
+<path d="M52 112V26M268 112V26" stroke-width="8" stroke-linecap="round"/>
+<path d="M52 28q-20-10-44 2l10 18-10 18q24-10 44 0Z" fill="${p.c}"/><path d="M268 28q20-10 44 2l-10 18 10 18q-24-10-44 0Z" fill="${p.c}"/>
+<path d="M60 130h200l14 290H46Z" fill="#eadfca"/></g>
+<path d="M212 133h46l13 284h-47Z" fill="#c3b197"/><path d="M63 133h13L64 417H50Z" fill="#fffaf0"/>
+<g fill="#cbbb9f"><rect x="72" y="160" width="30" height="13" rx="4"/><rect x="62" y="262" width="26" height="13" rx="4"/><rect x="84" y="284" width="36" height="13" rx="4"/></g>
+<g fill="#a9967a"><rect x="230" y="162" width="28" height="13" rx="4"/><rect x="236" y="270" width="28" height="13" rx="4"/></g>
+<g stroke="#1c120c" stroke-width="5" stroke-linejoin="round">
+${[34,86,138,190,242].map(x => `<rect x="${x}" y="72" width="44" height="44" rx="6" fill="#f5ecd9"/>`).join('')}
+<rect x="28" y="102" width="264" height="36" rx="9" fill="${p.c}"/></g>
+<path d="M34 108h252v7H34z" fill="${p.l}"/><path d="M34 128h252v7H34z" fill="${p.d}"/>
+<path d="M62 138h196v12H62z" fill="#1c120c" opacity=".22"/>
+<g class="lead"><path d="M112 82 102 24l34 24 24-42 24 42 34-24-10 58Z" fill="#ffc62b" stroke="#1c120c" stroke-width="5" stroke-linejoin="round"/><path d="M114 70h92l-2 10h-88Z" fill="#d98a00"/><path d="m110 34 8 36h10l-6-28Z" fill="#fff0a8"/><circle cx="160" cy="60" r="7" fill="${p.c}" stroke="#1c120c" stroke-width="3"/></g>
+<rect x="54" y="302" width="212" height="108" rx="18" fill="#ffc62b" stroke="#1c120c" stroke-width="5"/><path d="M60 392q4 14 14 14h172q12 0 14-14Z" fill="#c97a00"/>
+<rect x="66" y="313" width="188" height="85" rx="11" fill="${p.d}" stroke="#1c120c" stroke-width="4"/><path d="M70 326q0-9 9-9h162q9 0 9 9v8H70Z" fill="${p.c}"/></svg>`;
+
+const helmet = p => `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0h200v200H0z" fill="${p.c}"/><path d="M0 200 200 0v200Z" fill="${p.d}" opacity=".35"/>
+<path d="M30 200q6-44 70-44t70 44Z" fill="${p.d}" stroke="#1c120c" stroke-width="5"/>
+<path d="M100 40q-6-26 22-32-4 14 14 20-16 2-18 18Z" fill="${p.l}" stroke="#1c120c" stroke-width="5" stroke-linejoin="round"/>
+<path d="M48 104q0-64 52-64t52 64v40q-12 32-52 32t-52-32Z" fill="#dfe6ec" stroke="#1c120c" stroke-width="5"/>
+<path d="M118 43q32 8 32 61v38q-8 24-36 30 16-60 4-129Z" fill="#a9b6c2"/>
+<path d="M60 92h80v20q-14 8-30 6v38H90v-38q-16 2-30-6Z" fill="#1c120c"/><circle cx="78" cy="104" r="6" fill="#fff"/><circle cx="122" cy="104" r="6" fill="#fff"/></svg>`;
+
+$('duel').insertAdjacentHTML('afterbegin', IDS.map(id => { const p = P[id]; return `<section class="side" id="s-${id}" style="--c:${p.c}" aria-label="${p.n}">
+<h2 class="name out" style="margin:0">${p.n}</h2>
+<div class="tower">${tower(p)}
+<button class="face" data-face="${id}" aria-label="Poner foto de ${p.n}"><span>${helmet(p)}</span><span class="cam" style="inset:auto -4% 0 auto;overflow:visible;box-shadow:none;background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#1c120c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></span></button>
+<div class="num out" id="n-${id}">–</div></div>
+<button class="win" data-win="${id}" disabled>¡Ganó ${p.n}!</button></section>`; }).join(''));
+
+const crowns = (id, n) => `<div class="crowns" role="group" aria-label="Coronas de la victoria">${[1,2,3].map(k => `<button data-crown="${k}" data-id="${esc(id)}" class="${n >= k ? 'on' : ''}" aria-pressed="${n === k}" aria-label="${k} ${k > 1 ? 'coronas' : 'corona'}"><svg viewBox="0 0 64 48"><use href="#crown"/></svg></button>`).join('')}</div>`;
+
+/* ---------- Numbers ---------- */
+const day = (t, back = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime(); };
+const int = v => Math.max(0, Math.min(99999, Math.floor(Number(v)) || 0));
+const total = id => base[id] + wins.filter(w => w.who === id).length;
+
+function streaks() { // wins is newest first
+  const best = {william:0, cesar:0}, now = {william:0, cesar:0};
+  let run = 0, who = null;
+  for (const w of [...wins].reverse()) { run = w.who === who ? run + 1 : 1; who = w.who; best[who] = Math.max(best[who], run); }
+  if (who) now[who] = run;
+  return {best, now};
+}
+
+const last = {};
+function render() {
+  const [a, b] = IDS.map(total), all = a + b, ready = loaded && baseOk;
+  if (!ready) return;
+  IDS.forEach((id, i) => {
+    const el = $('n-' + id), v = [a, b][i];
+    el.textContent = v; el.classList.toggle('long', v > 999);
+    if (last[id] !== undefined && v > last[id]) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    last[id] = v;
+  });
+  $('s-william').classList.toggle('top', a > b); $('s-cesar').classList.toggle('top', b > a);
+  $('lead').textContent = !all ? '¿Quién gana la primera?' : a === b ? `Van empatados a ${a}` : `${a > b ? 'William' : 'César'} va ganando por ${Math.abs(a - b)}`;
+  const pct = all ? Math.round(a / all * 100) : 50;
+  $('bar').querySelector('i').style.width = pct + '%';
+  $('pw').textContent = all ? pct + '%' : ''; $('pc').textContent = all ? 100 - pct + '%' : '';
+  $('bar').setAttribute('aria-label', `William ${pct}% de las victorias, César ${100 - pct}%`);
+
+  const now = Date.now(), d = new Date(), month = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), s = streaks();
+  const since = t => IDS.map(id => wins.filter(w => w.who === id && w.t >= t).length);
+  const rows = [['Hoy', since(day(now))], ['Últimos 7 días', since(day(now, 6))], ['Este mes', since(month)],
+    ['Racha actual', IDS.map(id => s.now[id])], ['Mejor racha', IDS.map(id => s.best[id])],
+    ['Victorias de tres coronas', IDS.map(id => wins.filter(w => w.who === id && w.c === 3).length)]];
+  $('stats').innerHTML = rows.map(([t, [x, y]]) => { const m = Math.max(x, y, 1);
+    return `<div class="stat"><b aria-label="William ${x}">${x}</b><span>${t}<span class="duo"><i><u style="width:${x / m * 100}%"></u></i><i><u style="width:${y / m * 100}%"></u></i></span></span><b aria-label="César ${y}">${y}</b></div>`; }).join('');
+  renderLog();
+}
+
+function renderLog() {
+  const f = document.activeElement, key = f && $('log').contains(f) ? [f.dataset.id || f.dataset.del, f.dataset.crown] : null;
+  let prev = null, html = '';
+  for (const w of wins.slice(0, shown)) {
+    const k = day(w.t), dt = new Date(w.t);
+    if (k !== prev) {
+      const t = k === day(Date.now()) ? 'Hoy' : k === day(Date.now(), 1) ? 'Ayer' : dt.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long', year: dt.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'});
+      html += (prev === null ? '' : '</ul>') + `<h3>${esc(t[0].toUpperCase() + t.slice(1))}</h3><ul>`; prev = k;
+    }
+    html += `<li class="${w.who}"><div><strong>${P[w.who].n}</strong><small>${esc(dt.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}))}</small></div>${crowns(w.id, w.c)}<button class="del" data-del="${esc(w.id)}" aria-label="Borrar esta victoria de ${P[w.who].n}">×</button></li>`;
+  }
+  $('log').innerHTML = html ? html + '</ul>' : '<p class="empty">Todavía no hay victorias anotadas. Cuando alguien gane, toca su botón dorado y aparecerá aquí, con sus coronas.</p>';
+  $('more').hidden = wins.length <= shown;
+  if (key) [...$('log').querySelectorAll('button')].find(b => (b.dataset.id || b.dataset.del) === key[0] && b.dataset.crown === key[1])?.focus();
+}
+
+function renderPhotos() {
+  for (const id of IDS) {
+    const box = document.querySelector(`[data-face="${id}"]`), slot = box.firstElementChild, ph = photos[id];
+    box.setAttribute('aria-label', (ph ? 'Cambiar' : 'Poner') + ' foto de ' + P[id].n);
+    if ((slot.dataset.ph || '') === (ph || '')) continue;
+    slot.dataset.ph = ph || '';
+    if (!ph) { slot.innerHTML = helmet(P[id]); continue; }
+    const img = new Image(); img.alt = 'Foto de ' + P[id].n;
+    img.onerror = () => { slot.innerHTML = helmet(P[id]); };
+    img.src = ph; slot.replaceChildren(img);
+  }
+}
+
+/* ---------- Messages ---------- */
+let tt;
+function toast(msg, {id, undo, n} = {}) {
+  clearTimeout(tt);
+  const t = $('toast'); t.replaceChildren(document.createTextNode(msg));
+  if (id) { const c = document.createElement('div'); c.innerHTML = crowns(id, n || 0); t.append(c.firstChild); }
+  if (undo) { const b = document.createElement('button'); b.className = 'undo'; b.textContent = 'Deshacer'; b.onclick = () => { t.hidden = true; undo(); }; t.append(b); }
+  t.hidden = false; tt = setTimeout(() => t.hidden = true, 9000);
+}
+const note = m => { $('note').textContent = m || ''; $('note').hidden = !m; };
+function fail(e) {
+  toast(e?.code === 'permission-denied' ? 'Este enlace no tiene permiso para anotar. Pídele a William el enlace completo.'
+    : e?.code === 'resource-exhausted' ? 'Se alcanzó el límite de uso gratis de hoy. Prueba mañana.' : 'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.');
+}
+
+/* ---------- Actions ---------- */
+function burst(id) {
+  const a = $('arena').getBoundingClientRect(), f = $('n-' + id).getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), g = i / 14 * 6.283;
+    s.setAttribute('viewBox', '0 0 64 48'); s.setAttribute('class', 'bit'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<use href="#crown"/>';
+    s.style.cssText = `left:${f.left - a.left + f.width / 2}px;top:${f.top - a.top + f.height / 2}px;--x:${Math.cos(g) * (110 + i % 3 * 30)}px;--y:${Math.sin(g) * (110 + i % 3 * 30) - 40}px;--r:${i * 47 - 300}deg`;
+    $('arena').append(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+async function addWin(who, btn) {
+  btn.disabled = true; setTimeout(() => btn.disabled = false, 700);
+  const ref = db.collection('wins').doc();
+  try {
+    const p = ref.set({who, t: Date.now(), c: 0});
+    burst(who);
+    await p;
+    toast(`Victoria de ${P[who].n}. ¿Cuántas coronas?`, {id: ref.id, undo: () => ref.delete().catch(fail)});
+  } catch (e) { fail(e); }
+}
+const busy = new Set();
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.win && db) addWin(d.win, b);
+  else if (d.crown && db && !busy.has(d.id)) {
+    const w = wins.find(x => x.id === d.id); if (!w) return;
+    const k = +d.crown, c = w.c === k ? 0 : k, inToast = $('toast').contains(b);
+    busy.add(d.id);
+    try { await db.doc('wins/' + d.id).update({c}); if (inToast) toast(c ? `Victoria de ${P[w.who].n} con ${c} ${c > 1 ? 'coronas' : 'corona'}` : 'Victoria sin coronas anotadas', {id: d.id, n: c, undo: () => db.doc('wins/' + d.id).delete().catch(fail)}); }
+    catch (x) { fail(x); } finally { busy.delete(d.id); }
+  }
+  else if (d.del && db) {
+    const w = wins.find(x => x.id === d.del); if (!w) return;
+    const ref = db.doc('wins/' + w.id);
+    try { await ref.delete(); toast(`Borraste una victoria de ${P[w.who].n}`, {undo: () => ref.set({who: w.who, t: w.t, c: w.c}).catch(fail)}); } catch (x) { fail(x); }
+  }
+  else if (d.face) openFace(d.face);
+});
+$('more').onclick = () => { shown += 40; renderLog(); };
+
+$('adjust').onclick = () => { IDS.forEach(id => $('b-' + id).value = base[id]); $('dlg-base').showModal(); };
+$('bs-no').onclick = () => $('dlg-base').close();
+$('base-form').onsubmit = async e => {
+  e.preventDefault();
+  try { await db.doc('config/base').set({william: int($('b-william').value), cesar: int($('b-cesar').value)}); $('dlg-base').close(); toast('Marcador actualizado'); }
+  catch (x) { $('dlg-base').close(); fail(x); }
+};
+
+/* ---------- Photos ---------- */
+let who = null, img = null, z = 1, ox = 0, oy = 0, drag = null;
+const cv = $('crop'), cx = cv.getContext('2d');
+function openFace(id) {
+  if (!db || !loaded) { toast('Las fotos se pueden poner cuando la arena termine de abrir.'); return; }
+  who = id;
+  if (!photos[id]) return $('file').click();
+  $('fc-t').textContent = 'Foto de ' + P[id].n; $('dlg-face').showModal();
+}
+$('fc-no').onclick = () => $('dlg-face').close();
+$('fc-new').onclick = () => { $('dlg-face').close(); $('file').click(); };
+$('fc-del').onclick = async () => {
+  $('dlg-face').close();
+  try { await db.doc('players/' + who).set({photo: ''}); toast('Foto quitada'); } catch (e) { fail(e); }
+};
+function draw() {
+  const s = 600 / Math.min(img.width, img.height) * z, w = img.width * s, h = img.height * s;
+  ox = Math.max(-(w - 600) / 2, Math.min((w - 600) / 2, ox)); oy = Math.max(-(h - 600) / 2, Math.min((h - 600) / 2, oy));
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, 600, 600); cx.drawImage(img, 300 - w / 2 + ox, 300 - h / 2 + oy, w, h);
+}
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+  try { await im.decode(); } catch { URL.revokeObjectURL(url); toast('No se pudo abrir esa foto. Prueba con una JPG o PNG.'); return; }
+  img = im; z = 1; ox = oy = 0; $('zoom').value = 1; draw(); $('dlg-photo').showModal();
+};
+$('zoom').oninput = () => { const n = +$('zoom').value; ox *= n / z; oy *= n / z; z = n; draw(); };
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; };
+cv.onpointermove = e => { if (!drag) return; const k = 600 / cv.getBoundingClientRect().width; ox += (e.clientX - drag[0]) * k; oy += (e.clientY - drag[1]) * k; drag = [e.clientX, e.clientY]; draw(); };
+cv.onpointerup = cv.onpointercancel = () => drag = null;
+$('ph-no').onclick = () => $('dlg-photo').close();
+$('ph-save').onclick = async () => {
+  const b = $('ph-save'), id = who; b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    const sm = document.createElement('canvas'); sm.width = sm.height = 480;
+    sm.getContext('2d').drawImage(cv, 0, 0, 480, 480);
+    await db.doc('players/' + id).set({photo: sm.toDataURL('image/jpeg', .85)});
+    $('dlg-photo').close(); toast('Foto de ' + P[id].n + ' lista');
+  } catch (e) { $('dlg-photo').close(); fail(e); }
+  b.disabled = false; b.textContent = 'Guardar foto';
+};
+
+/* ---------- Data ---------- */
+// La clave de la sala llega en el enlace y queda guardada en este dispositivo
+function sala() {
+  const ok = k => /^[a-z0-9]{24}$/.test(k || ''), h = location.hash.slice(1);
+  try { if (ok(h)) localStorage.setItem('sala', h); return ok(h) ? h : ok(localStorage.sala) ? localStorage.sala : null; }
+  catch { return ok(h) ? h : null; }
+}
+$('share').onclick = async () => {
+  const url = location.origin + location.pathname + '#' + sala();
+  try { await navigator.clipboard.writeText(url); toast('Enlace copiado. Quien lo tenga puede ver y anotar.'); } catch { toast('Copia este enlace: ' + url); }
+};
+addEventListener('hashchange', () => location.reload());
+async function start() {
+  const slow = setTimeout(() => note('La arena está tardando en abrir. Revisa tu conexión; seguimos intentando.'), 10000);
+  const dead = m => { clearTimeout(slow); document.querySelectorAll('.win,#adjust').forEach(b => b.disabled = true); if (!loaded) $('lead').textContent = 'Arena cerrada'; note(m); };
+  const key = sala();
+  if (!key) return dead('Para entrar necesitas el enlace completo. Pídeselo a William o a César.');
+  $('share').hidden = false;
+  try { db = (await import('./datos.js')).abrirSala(key); } catch { return dead('No se pudo abrir el marcador. Revisa tu conexión y vuelve a cargar la página.'); }
+  const ok = snap => { if (!snap.metadata.fromCache && loaded && baseOk) { clearTimeout(slow); note(''); document.querySelectorAll('.win,#adjust').forEach(b => b.disabled = false); } };
+  const err = e => {
+    if (e?.code === 'permission-denied') { try { localStorage.removeItem('sala'); } catch {} $('share').hidden = true; return dead('Este enlace no es válido. Pídele a William el enlace completo.'); }
+    dead('Se perdió la conexión con el marcador. Vuelve a cargar la página.');
+  };
+  db.collection('wins').onSnapshot(s => {
+    wins = s.docs.map(x => { const v = x.data(); return {id: x.id, who: v.who, t: Number(v.t) || 0, c: [1, 2, 3].includes(v.c) ? v.c : 0}; }).filter(w => Object.hasOwn(P, w.who)).sort((a, b) => b.t - a.t);
+    loaded = true; ok(s); render();
+  }, err);
+  db.doc('config/base').onSnapshot(s => { const v = s.data() || {}; IDS.forEach(id => base[id] = int(v[id])); baseOk = true; ok(s); render(); }, err);
+  db.collection('players').onSnapshot(s => { photos = {}; s.docs.forEach(x => photos[x.id] = /^data:image\/jpeg;base64,/.test(x.data().photo) ? x.data().photo : ''); renderPhotos(); }, () => {});
+}
+start();
+// Refresca «Hoy» y «Ayer» si la página queda abierta al cambiar el día
+let today = day(Date.now());
+setInterval(() => { if (day(Date.now()) !== today) { today = day(Date.now()); render(); } }, 60000);
+
+</script>
+</body>
+</html>

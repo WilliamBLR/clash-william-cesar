@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // La única sala válida es la que calza con esta huella; la clave viaja en el enlace y no está aquí.
+    match /salas/{sala} {
+      function abierta() { return exists(/databases/$(database)/documents/salas/$(sala)); }
+      function cuenta(n) { return n is int && n >= 0 && n <= 99999; }
+      allow create: if hashing.sha256(sala).toHexString() == '0EA7D5FEE1C5E32FB6F4C94958A9B714466989FBF704B757F63F36F30D130DE1'
+        && request.resource.data == {'abierta': true};
+
+      match /wins/{id} {
+        allow read, delete: if abierta();
+        allow create, update: if abierta()
+          && request.resource.data.keys().hasOnly(['who', 't', 'c'])
+          && request.resource.data.who in ['william', 'cesar']
+          && request.resource.data.t is int
+          && request.resource.data.c in [0, 1, 2, 3];
+      }
+      match /config/base {
+        allow read: if abierta();
+        allow create, update: if abierta()
+          && request.resource.data.keys().hasOnly(['william', 'cesar'])
+          && cuenta(request.resource.data.william) && cuenta(request.resource.data.cesar);
+      }
+      match /players/{quien} {
+        allow read: if abierta();
+        allow create, update: if abierta() && quien in ['william', 'cesar']
+          && request.resource.data.keys().hasOnly(['photo'])
+          && request.resource.data.photo is string && request.resource.data.photo.size() < 400000;
+      }
+    }
+  }
+}
