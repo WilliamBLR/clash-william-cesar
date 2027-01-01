@@ -43,8 +43,6 @@ h1{font-size:clamp(32px,6vw,52px);line-height:1.05}
 .face{position:absolute;left:24%;top:30.5%;width:52%;aspect-ratio:1;padding:0;border-radius:50%;background:linear-gradient(150deg,#fff0a8,#ffc62b 45%,#b36b00);box-shadow:0 5px 0 #1c120c55,0 0 0 3px #1c120c}
 .face>span{position:absolute;inset:6.5%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #1c120c;background:var(--c)}
 .face img,.face>span svg{width:100%;height:100%;object-fit:cover;display:block}
-.cam{position:absolute;right:-4%;bottom:0;width:max(34px,27%);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #1c120c;display:grid;place-items:center}
-.cam svg{width:62%}
 .num{position:absolute;left:0;right:0;top:69.5%;height:22.5%;display:grid;place-items:center;font-size:27cqw;line-height:1}
 .num.long{font-size:20cqw}
 .num.pop{animation:pop .5s}
@@ -105,8 +103,6 @@ footer{background:#4b2a14;color:#ffe9bd;padding:22px max(4vw,16px);text-align:ce
 dialog{border:4px solid #1c120c;border-radius:20px;background:var(--panel);color:var(--ink);width:min(400px,calc(100vw - 24px));padding:22px}
 dialog::backdrop{background:#1c120cb3}
 dialog h2{font-size:26px;margin-bottom:6px}
-dialog canvas{display:block;width:min(100%,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:6px solid var(--gold);background:#1c120c;touch-action:none;cursor:grab}
-input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .two label{font-weight:800}
 .two input{width:100%;height:56px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 28px var(--show);text-align:center}
@@ -163,17 +159,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
 <footer>Página de fans hecha para dos amigos. No tiene relación con Supercell.</footer>
 
 <div id="toast" role="status" hidden></div>
-<input type="file" id="file" accept="image/*" hidden aria-label="Elegir foto">
 
-<dialog id="dlg-photo" aria-labelledby="ph-t">
-  <h2 id="ph-t">Acomoda la foto</h2><p>Arrástrala hasta que la cara quede al centro.</p>
-  <canvas id="crop" width="600" height="600"></canvas>
-  <label for="zoom">Acercar</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
-  <div class="row"><button class="plain go" id="ph-save">Guardar foto</button><button class="plain" id="ph-no">Cancelar</button></div>
-</dialog>
-<dialog id="dlg-face" aria-labelledby="fc-t">
-  <h2 id="fc-t"></h2><div class="row"><button class="plain go" id="fc-new">Cambiar foto</button><button class="plain" id="fc-del">Quitar foto</button><button class="plain" id="fc-no">Cerrar</button></div>
-</dialog>
 <dialog id="dlg-base" aria-labelledby="bs-t">
   <form id="base-form"><h2 id="bs-t">Victorias de antes</h2><p>Las que ya llevaban contadas antes de usar esta página. Se suman al total, pero no aparecen en el historial.</p>
   <div class="two"><label for="b-william">William<input id="b-william" type="number" inputmode="numeric" min="0" max="99999" step="1"></label><label for="b-cesar">César<input id="b-cesar" type="number" inputmode="numeric" min="0" max="99999" step="1"></label></div>
@@ -221,7 +207,7 @@ const helmet = p => `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0
 $('duel').insertAdjacentHTML('afterbegin', IDS.map(id => { const p = P[id]; return `<section class="side" id="s-${id}" style="--c:${p.c}" aria-label="${p.n}">
 <h2 class="name out" style="margin:0">${p.n}</h2>
 <div class="tower">${tower(p)}
-<button class="face" data-face="${id}" aria-label="Poner foto de ${p.n}"><span>${helmet(p)}</span><span class="cam" style="inset:auto -4% 0 auto;overflow:visible;box-shadow:none;background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#1c120c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></span></button>
+<div class="face" data-face="${id}"><span>${helmet(p)}</span></div>
 <div class="num out" id="n-${id}">–</div></div>
 <button class="win" data-win="${id}" disabled>¡Ganó ${p.n}!</button></section>`; }).join(''));
 
@@ -286,7 +272,6 @@ function renderLog() {
 function renderPhotos() {
   for (const id of IDS) {
     const box = document.querySelector(`[data-face="${id}"]`), slot = box.firstElementChild, ph = photos[id];
-    box.setAttribute('aria-label', (ph ? 'Cambiar' : 'Poner') + ' foto de ' + P[id].n);
     if ((slot.dataset.ph || '') === (ph || '')) continue;
     slot.dataset.ph = ph || '';
     if (!ph) { slot.innerHTML = helmet(P[id]); continue; }
@@ -348,7 +333,6 @@ document.addEventListener('click', async e => {
     const ref = db.doc('wins/' + w.id);
     try { await ref.delete(); toast(`Borraste una victoria de ${P[w.who].n}`, {undo: () => ref.set({who: w.who, t: w.t, c: w.c}).catch(fail)}); } catch (x) { fail(x); }
   }
-  else if (d.face) openFace(d.face);
 });
 $('more').onclick = () => { shown += 40; renderLog(); };
 
@@ -358,48 +342,6 @@ $('base-form').onsubmit = async e => {
   e.preventDefault();
   try { await db.doc('config/base').set({william: int($('b-william').value), cesar: int($('b-cesar').value)}); $('dlg-base').close(); toast('Marcador actualizado'); }
   catch (x) { $('dlg-base').close(); fail(x); }
-};
-
-/* ---------- Photos ---------- */
-let who = null, img = null, z = 1, ox = 0, oy = 0, drag = null;
-const cv = $('crop'), cx = cv.getContext('2d');
-function openFace(id) {
-  if (!db || !loaded) { toast('Las fotos se pueden poner cuando la arena termine de abrir.'); return; }
-  who = id;
-  if (!photos[id]) return $('file').click();
-  $('fc-t').textContent = 'Foto de ' + P[id].n; $('dlg-face').showModal();
-}
-$('fc-no').onclick = () => $('dlg-face').close();
-$('fc-new').onclick = () => { $('dlg-face').close(); $('file').click(); };
-$('fc-del').onclick = async () => {
-  $('dlg-face').close();
-  try { await db.doc('players/' + who).set({photo: ''}); toast('Foto quitada'); } catch (e) { fail(e); }
-};
-function draw() {
-  const s = 600 / Math.min(img.width, img.height) * z, w = img.width * s, h = img.height * s;
-  ox = Math.max(-(w - 600) / 2, Math.min((w - 600) / 2, ox)); oy = Math.max(-(h - 600) / 2, Math.min((h - 600) / 2, oy));
-  cx.fillStyle = '#fff'; cx.fillRect(0, 0, 600, 600); cx.drawImage(img, 300 - w / 2 + ox, 300 - h / 2 + oy, w, h);
-}
-$('file').onchange = async () => {
-  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
-  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
-  try { await im.decode(); } catch { URL.revokeObjectURL(url); toast('No se pudo abrir esa foto. Prueba con una JPG o PNG.'); return; }
-  img = im; z = 1; ox = oy = 0; $('zoom').value = 1; draw(); $('dlg-photo').showModal();
-};
-$('zoom').oninput = () => { const n = +$('zoom').value; ox *= n / z; oy *= n / z; z = n; draw(); };
-cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; };
-cv.onpointermove = e => { if (!drag) return; const k = 600 / cv.getBoundingClientRect().width; ox += (e.clientX - drag[0]) * k; oy += (e.clientY - drag[1]) * k; drag = [e.clientX, e.clientY]; draw(); };
-cv.onpointerup = cv.onpointercancel = () => drag = null;
-$('ph-no').onclick = () => $('dlg-photo').close();
-$('ph-save').onclick = async () => {
-  const b = $('ph-save'), id = who; b.disabled = true; b.textContent = 'Guardando…';
-  try {
-    const sm = document.createElement('canvas'); sm.width = sm.height = 480;
-    sm.getContext('2d').drawImage(cv, 0, 0, 480, 480);
-    await db.doc('players/' + id).set({photo: sm.toDataURL('image/jpeg', .85)});
-    $('dlg-photo').close(); toast('Foto de ' + P[id].n + ' lista');
-  } catch (e) { $('dlg-photo').close(); fail(e); }
-  b.disabled = false; b.textContent = 'Guardar foto';
 };
 
 /* ---------- Data ---------- */

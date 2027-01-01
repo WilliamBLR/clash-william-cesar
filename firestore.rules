@@ -22,11 +22,9 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['william', 'cesar'])
           && cuenta(request.resource.data.william) && cuenta(request.resource.data.cesar);
       }
+      // Las fotos quedaron fijas: se ven, pero nadie las puede cambiar ni borrar desde la página.
       match /players/{quien} {
         allow read: if abierta();
-        allow create, update: if abierta() && quien in ['william', 'cesar']
-          && request.resource.data.keys().hasOnly(['photo'])
-          && request.resource.data.photo is string && request.resource.data.photo.size() < 400000;
       }
     }
   }
